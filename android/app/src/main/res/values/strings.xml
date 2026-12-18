@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TUA</string>
+    <string name="tagline">The phone and the Pi need the same Wi-Fi.</string>
+    <string name="address_hint">Pi address</string>
+    <string name="connect">Connect</string>
+    <string name="search_again">Search again</string>
+    <string name="searching">Looking for TUA on this Wi-Fi.</string>
+    <string name="need_wifi">Join the same Wi-Fi as the Pi, then search again. Or type its address.</string>
+    <string name="network_too_wide">This Wi-Fi is too large to search. Type the Pi address.</string>
+    <string name="none_found">Nothing on this Wi-Fi answered. Type the Pi address, such as 192.168.1.20.</string>
+    <string name="tap_one">Tap the one you want, or type an address.</string>
+    <string name="checking">Checking that address.</string>
+    <string name="checking_saved">Checking the last TUA.</string>
+    <string name="bad_address">Enter the Pi address, such as 192.168.1.20.</string>
+    <string name="not_tua">That address didn\'t answer as TUA. Check the Pi is running, and the address.</string>
+    <string name="unreachable">Can\'t reach TUA on this Wi-Fi.</string>
+    <string name="leave_title">Leave this TUA?</string>
+    <string name="leave_message">You can look for the Pi again, or type a different address.</string>
+    <string name="stay">Stay</string>
+    <string name="choose_another">Choose another</string>
+    <string name="camera_blocked">The camera is blocked. Allow it for TUA, then scan the label again.</string>
+    <string name="webview_missing">This phone can\'t show TUA. Install or update Android System WebView.</string>
+    <string name="no_browser">No app on this phone can open that link.</string>
+    <string name="found_pi">%1$s · %2$s</string>
+</resources>

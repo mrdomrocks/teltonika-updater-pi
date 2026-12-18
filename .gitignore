@@ -7,3 +7,7 @@ data/
 agent-tools/
 .coverage
 htmlcov/
+android/.gradle/
+android/**/build/
+android/local.properties
+android/.idea/

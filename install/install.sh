@@ -88,6 +88,12 @@ EOF
   echo
   echo "TUA is running at https://${PI_IP}:8741"
   echo "Accept the self-signed certificate once. Workbench and live label scan use that same address."
+  echo "Phones on this Wi-Fi can use the TUA app. It connects to https://${PI_IP}:8741."
+  if [[ -d /etc/avahi/services ]]; then
+    cp "$ROOT/install/avahi/tua.service" /etc/avahi/services/tua.service
+    systemctl try-reload-or-restart avahi-daemon.service || true
+    echo "This Pi announces itself on the network so the phone can find it."
+  fi
   echo "Data directory: $DATA"
 else
   echo

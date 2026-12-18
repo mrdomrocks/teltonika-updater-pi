@@ -46,6 +46,14 @@ def format_local(value: object) -> str:
     return stamp.astimezone().strftime("%d %b %Y %H:%M")
 
 
+def phone_name(settings: dict[str, str]) -> str:
+    """Name the Android app shows for this Pi. Blank and retired names stay TUA."""
+    raw = (settings.get("site_name") or "").strip()
+    if raw in {"", "Rutkeeper", "TUA"}:
+        return "TUA"
+    return raw
+
+
 def pretty_json(text: str) -> str:
     if not text:
         return ""
@@ -94,7 +102,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         html = env.get_template(template).render(
             csrf=request.state.csrf,
             settings=settings,
-            site_name="TUA" if (settings.get("site_name") or "TUA") in {"", "Rutkeeper", "TUA"} else settings.get("site_name"),
+            site_name=phone_name(settings),
             notice=request.query_params.get("notice", ""),
             version=__version__,
             now_label=now.strftime("%H:%M"),
@@ -130,6 +138,16 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     @app.get("/health")
     def health() -> JSONResponse:
         return JSONResponse({"ok": True, "version": __version__, "devices": len(db.devices())})
+
+    @app.get("/api/tua")
+    def tua_identity() -> JSONResponse:
+        """What the phone checks before it treats an address as this workbench."""
+        response = JSONResponse(
+            {"app": "tua", "name": phone_name(db.settings()), "version": __version__}
+        )
+        response.headers["X-TUA"] = "1"
+        response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.get("/")
     def bench_page(request: Request) -> HTMLResponse:

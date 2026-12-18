@@ -17,6 +17,24 @@ def test_health(client):
     assert body["devices"] == 0
 
 
+def test_phone_can_recognise_the_pi(client):
+    response = client.get("/api/tua")
+    assert response.status_code == 200
+    assert response.headers["x-tua"] == "1"
+    assert response.headers["cache-control"] == "no-store"
+    body = response.json()
+    assert body["app"] == "tua"
+    assert body["name"] == "TUA"
+    assert body["version"]
+
+    client.app.state.db.set_settings({"site_name": "Gate bench"})
+    assert client.get("/api/tua").json()["name"] == "Gate bench"
+    assert "Gate bench" in client.get("/").text
+
+    client.app.state.db.set_settings({"site_name": "Rutkeeper"})
+    assert client.get("/api/tua").json()["name"] == "TUA"
+
+
 def test_check_and_backup_demo_router(client):
     client.app.state.db.seed_demos()
     devices = client.app.state.db.devices()

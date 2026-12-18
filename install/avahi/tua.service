@@ -1,0 +1,10 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<service-group>
+  <name replace-wildcards="yes">TUA on %h</name>
+  <service>
+    <type>_tua._tcp</type>
+    <port>8741</port>
+    <txt-record>path=/api/tua</txt-record>
+  </service>
+</service-group>

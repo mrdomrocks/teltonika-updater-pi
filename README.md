@@ -4,13 +4,25 @@ TUA is the workbench on a Raspberry Pi that signs into a Teltonika router, insta
 
 ## Sign in
 
-Every page asks for an account. There is no sign-up page. If PartSync on this Pi already has an account, TUA copies that email and the same password from PartSync's database. The password itself is not stored in the clear, so the copy uses the saved hash. Install and `sudo tua-user import-partsync` do that copy. If PartSync has no saved account, add the first one on the Pi:
+Every page asks for an account. There is no sign-up page. `tua-user` is installed with this version of TUA. Until the Pi is updated, the shell reports `tua-user: command not found`.
+
+Update the Pi from this branch, then copy the PartSync account:
+
+```bash
+sudo /opt/rutkeeper-src/install/update.sh cursor/tua-user-login-74d8
+sudo tua-user import-partsync
+sudo tua-user list
+```
+
+If `/opt/rutkeeper-src` is not on the Pi yet, clone the repo and run `sudo ./install/update.sh cursor/tua-user-login-74d8` from that folder.
+
+If PartSync on this Pi already has an account, the update copies that email and the same password from PartSync's database. The password itself is not stored in the clear, so the copy uses the saved hash. If PartSync has no saved account, add the first one on the Pi:
 
 ```bash
 sudo tua-user add --email you@example.com --name "Your name"
 ```
 
-The password is asked for at the prompt and is not stored in the clear. `sudo tua-user list` shows the accounts. `passwd` sets a new password and signs that account out. `remove` deletes an account.
+The password is asked for at the prompt and is not stored in the clear. `sudo tua-user list` shows the accounts. `passwd` sets a new password and signs that account out. `remove` deletes an account. A user install puts the same command at `~/.local/bin/tua-user`.
 
 A session lasts 12 hours. Eight wrong passwords lock that email for 15 minutes.
 

@@ -130,15 +130,24 @@ EOF
   echo "Manage accounts with: sudo tua-user add --email you@example.com --name \"Your name\""
   echo "Copy the PartSync account again with: sudo tua-user import-partsync"
 else
-  RUTKEEPER_DATA="$DATA" "$PREFIX/.venv/bin/python" -m rutkeeper user import-partsync || true
+  mkdir -p "$HOME/.local/bin"
+  cat > "$HOME/.local/bin/tua-user" <<EOF
+#!/usr/bin/env bash
+# Manage TUA dashboard accounts: tua-user add|passwd|remove --email ADDRESS, tua-user list, or tua-user import-partsync
+set -euo pipefail
+cd "$PREFIX"
+exec env RUTKEEPER_DATA="$DATA" "$PREFIX/.venv/bin/python" -m rutkeeper user "\$@"
+EOF
+  chmod 0755 "$HOME/.local/bin/tua-user"
+  "$HOME/.local/bin/tua-user" import-partsync || true
   echo
   echo "Installed into $PREFIX"
   echo "Start it with:"
   echo "  RUTKEEPER_DATA=$DATA RUTKEEPER_HOST=0.0.0.0 RUTKEEPER_PORT=8741 RUTKEEPER_TLS=1 $PREFIX/.venv/bin/python -m rutkeeper"
   echo "Copy the PartSync account with:"
-  echo "  RUTKEEPER_DATA=$DATA $PREFIX/.venv/bin/python -m rutkeeper user import-partsync"
+  echo "  $HOME/.local/bin/tua-user import-partsync"
   echo "Add the first account with:"
-  echo "  RUTKEEPER_DATA=$DATA $PREFIX/.venv/bin/python -m rutkeeper user add --email you@example.com"
+  echo "  $HOME/.local/bin/tua-user add --email you@example.com"
 fi
 
 echo "Keep this host off the public internet. It stores router admin passwords."

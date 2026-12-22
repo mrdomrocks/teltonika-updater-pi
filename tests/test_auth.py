@@ -130,6 +130,17 @@ def test_import_does_not_replace_an_existing_tua_password(tmp_path, monkeypatch)
     db.close()
 
 
+def test_finds_partsync_db_in_a_folder_not_named_partsync(tmp_path, monkeypatch):
+    source = _partsync_db(tmp_path / "home" / "dom" / "PartSync" / "data" / "partsync.db")
+    monkeypatch.delenv("PARTSYNC_DB", raising=False)
+    monkeypatch.setattr("rutkeeper.partsync_accounts._homes", lambda: [tmp_path / "home" / "dom"])
+    monkeypatch.setattr("rutkeeper.partsync_accounts._databases_from_service", lambda: [])
+    monkeypatch.setattr("rutkeeper.partsync_accounts._databases_from_processes", lambda: [])
+    from rutkeeper.partsync_accounts import find_database
+
+    assert find_database() == source
+
+
 def test_missing_partsync_accounts_are_reported(tmp_path, monkeypatch):
     import sqlite3
 

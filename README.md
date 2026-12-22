@@ -16,7 +16,7 @@ sudo tua-user list
 
 If `/opt/rutkeeper-src` is not on the Pi yet, clone the repo and run `sudo ./install/update.sh cursor/tua-user-login-74d8` from that folder.
 
-If PartSync on this Pi already has an account, the update copies that email and the same password from PartSync's database. The password itself is not stored in the clear, so the copy uses the saved hash. If PartSync has no saved account, add the first one on the Pi:
+If PartSync on this Pi already has an account, `sudo tua-user import-partsync` copies that email and the same password from PartSync's database. The password itself is not stored in the clear, so the copy uses the saved hash. If TUA already has that email, the same command updates the TUA password to the current PartSync password. If PartSync has no saved account, add the first one on the Pi:
 
 ```bash
 sudo tua-user add --email you@example.com --name "Your name"

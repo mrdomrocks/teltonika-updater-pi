@@ -1,7 +1,8 @@
 """Copy PartSync dashboard accounts from the database already on this Pi.
 
 PartSync stores a scrypt hash, never the password itself. The hash is copied as
-it is, and TUA accepts the same password. Sessions are left behind.
+it is, and TUA accepts the same password. Updating an existing account signs
+that account out.
 """
 
 from __future__ import annotations
@@ -25,10 +26,11 @@ def import_if_empty(db: DB) -> list[str]:
 
 
 def copy_accounts(db: DB) -> tuple[list[str], str]:
-    """Add PartSync accounts that TUA does not already have.
+    """Copy PartSync accounts, including the current PartSync password hash.
 
-    Returns the emails copied and a short note for the console. Hashes are never
-    included in the note.
+    An email that already exists on TUA is updated to the PartSync hash, so the
+    PartSync password signs in. Returns the emails copied or updated and a short
+    note for the console. Hashes are never included in the note.
     """
     source = find_database()
     if source is None:
@@ -40,21 +42,35 @@ def copy_accounts(db: DB) -> tuple[list[str], str]:
     if problem:
         return [], problem
     copied: list[str] = []
+    updated: list[str] = []
     for row in rows:
         email = auth.normalize_email(str(row.get("email") or ""))
         stored = str(row.get("password_hash") or "")
         if not email or not _looks_like_hash(stored):
             continue
-        if db.user_by_email(email):
+        account = db.user_by_email(email)
+        if account:
+            if account["password_hash"] != stored:
+                db.set_password(account["id"], stored)
+                updated.append(email)
             continue
         name = str(row.get("name") or "").strip()[:80]
         db.add_user(email, name, stored)
         copied.append(email)
+    changed = copied + updated
     if copied:
         db.add_event("info", "account", f"Copied {len(copied)} account(s) from PartSync.")
-        return copied, f"Copied {len(copied)} account(s) from {source}."
+    if updated:
+        db.add_event("info", "account", f"Updated {len(updated)} account password(s) from PartSync.")
+    if changed:
+        parts = []
+        if copied:
+            parts.append(f"Copied {len(copied)} account(s) from {source}.")
+        if updated:
+            parts.append(f"Updated {len(updated)} account password(s) from {source}.")
+        return changed, " ".join(parts)
     if rows:
-        return [], f"PartSync accounts in {source} are already on TUA."
+        return [], f"PartSync accounts in {source} already match TUA."
     return [], f"PartSync database {source} has no accounts to copy."
 
 

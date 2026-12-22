@@ -113,7 +113,7 @@ def test_start_copies_the_partsync_account_and_the_same_password_signs_in(tmp_pa
         assert "Sam" in page.text
 
 
-def test_import_does_not_replace_an_existing_tua_password(tmp_path, monkeypatch):
+def test_import_updates_an_existing_account_to_the_partsync_password(tmp_path, monkeypatch):
     source = _partsync_db(tmp_path / "partsync.db")
     monkeypatch.setenv("PARTSYNC_DB", str(source))
     from rutkeeper.db import DB
@@ -121,12 +121,15 @@ def test_import_does_not_replace_an_existing_tua_password(tmp_path, monkeypatch)
 
     db = DB(tmp_path / "rutkeeper.sqlite")
     db.add_user("sam@workshop.test", "Sam", auth.hash_password("a different password"))
+    db.add_session("old-session", db.user_by_email("sam@workshop.test")["id"], 2**40)
     copied, note = copy_accounts(db)
-    assert copied == []
-    assert "already" in note
+    assert copied == ["sam@workshop.test"]
+    assert "Updated" in note
     account = db.user_by_email("sam@workshop.test")
-    assert auth.verify_password("a different password", account["password_hash"])
-    assert not auth.verify_password(PASSWORD, account["password_hash"])
+    assert account["password_hash"] == PARTSYNC_HASH
+    assert auth.verify_password(PASSWORD, account["password_hash"])
+    assert not auth.verify_password("a different password", account["password_hash"])
+    assert db.session_user("old-session", 0) is None
     db.close()
 
 
@@ -283,4 +286,4 @@ def test_console_copies_the_partsync_account(tmp_path, monkeypatch, capsys):
     db.close()
 
     assert cli.main(["user", "import-partsync"]) == 0
-    assert "already" in capsys.readouterr().out
+    assert "already match" in capsys.readouterr().out
